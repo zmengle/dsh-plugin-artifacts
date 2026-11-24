@@ -26,7 +26,7 @@ import { createRolesStore } from './lib/roles-file.js'
 import { createSettingsStore } from './lib/settings.js'
 import { createTrash } from './lib/trash.js'
 import {
-  createSensitiveMatcher, dirnameRel, extOf, isSafeFileName,
+  createSensitiveMatcher, dirnameRel, extOf, isInsideAnyRoot, isSafeFileName,
   kindOf, normalizeRel, resolveInside, titleOf,
 } from './lib/util.js'
 
@@ -236,6 +236,11 @@ export function apply(ctx, passedConfig) {
   let stores = null
 
   function createStores(baseRoot) {
+    // 重建一套 stores（切工作区 / ensureStores(true)）之前，先停掉上一套的定时器：
+    // autoSync 的 setTimeout 挂在旧实例上，不停就会带着旧 settings/indexer/cloud 一直跑到进程退出。
+    if (stores !== null) {
+      try { stores.autoSync.stop() } catch { /* 旧实例坏掉也不该挡住新建 */ }
+    }
     // 数据目录：优先 `<root>/sessions/`（现状，零迁移），没有就退到隐藏目录 `.dsh-artifacts/`
     const dataDir = existsSync(join(baseRoot, 'sessions'))
       ? join(baseRoot, 'sessions')
@@ -277,11 +282,30 @@ export function apply(ctx, passedConfig) {
 
   // ---- 条目 ↔ 绝对路径 ----
 
+  /** 已配置的工作区根（主根 + settings.roots）。索引里的绝对路径必须落在其中之一。 */
+  function knownRoots() {
+    let configured = []
+    try {
+      configured = (stores === null ? [] : (stores.settings.get().roots ?? [])).map((entry) => entry.path)
+    } catch {
+      configured = []
+    }
+    return [root, ...configured]
+  }
+
   function absOf(item) {
-    // 新索引直接带绝对路径（多工作区/散文件都靠它定位）；老索引回退到路径推导
-    if (typeof item.abs === 'string' && item.abs !== '' && isAbsolute(item.abs)) return item.abs
-    const rel = item.scope === 'shared' ? item.id : `sessions/${item.id}`
-    return resolveInside(root, rel)
+    // 新索引直接带绝对路径（多工作区/散文件都靠它定位）；老索引回退到路径推导。
+    // 绝对路径是从磁盘上的 `.index.json` 读回来的，不能无条件信任：往索引里塞一条指向
+    // 根外任意文件的记录，就能让 /raw、/download、/reveal、删除、归档都作用到那个文件
+    // （等于绕过宿主的文件沙箱）。所以落在已配置根之外时一律退回推导路径。
+    const derived = () => {
+      const rel = item.scope === 'shared' ? item.id : `sessions/${item.id}`
+      return resolveInside(root, rel)
+    }
+    if (typeof item.abs === 'string' && item.abs !== '' && isAbsolute(item.abs)) {
+      return isInsideAnyRoot(item.abs, knownRoots()) ? item.abs : derived()
+    }
+    return derived()
   }
 
   function itemOrThrow(id) {

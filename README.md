@@ -386,3 +386,15 @@ node lib/cos.selftest.mjs   # 24 项 COS 客户端自测（本地 mock，不联�
 | 真实宿主 | `live-cloud.mjs` | 16 | loopback 直连真实宿主配置 + 全链路 + 开关复位 |
 
 约定：测试对象一律写在 `dsh-artifacts-selftest/` 前缀下并在结束时清空；`live-cloud.mjs` 用 `dsh/` 前缀上传一个真实产物后立即删除远端副本，桶最终为空。
+
+## 反馈与支持
+
+遇到 bug、想提建议，去仓库开 issue：
+
+- **[提交 issue](https://github.com/zmengle/dsh-plugin-artifacts/issues)** —— 新 issue 会带上模板。
+- 请写清：插件版本、DSH 版本（形如 `0.2.2-rc.5`）、操作系统、复现步骤、实际结果 / 期望结果、相关报错原文。
+- 不方便用 GitHub：发邮件到 [zmenglecn@gmail.com](mailto:zmenglecn@gmail.com)，标题带 `dsh-plugin-artifacts`。
+
+插件版本看插件目录 `package.json` 里的 `version`，或面板设置页显示的版本号。
+
+> ⚠️ issue 里**不要贴 COS 密钥（SecretId / SecretKey）、含隐私的文件名与路径、或文件内容**。需要说明目录结构时用脱敏样例。

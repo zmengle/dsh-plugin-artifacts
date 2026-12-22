@@ -5,7 +5,7 @@
 > just your deliverables. Grid & list, 12 file types, time axis with year/month/day grouping, preview, rename,
 > trash with restore, zip archive, multi-workspace roots, and optional manual sync to Tencent COS
 > (off by default — no background uploads unless you turn it on).
-> Requires DSH ≥ 2.0.0 (`sidebar.panellist` + `main` slots; tested on 2.0.21-next). Zero runtime dependencies.
+> Requires DSH `>=0.2.1-rc.4 <0.3.0-0 || >=0.3.0-rc.4 <0.4.0-0` (uses the `sidebar.panellist` + `main` slots; tested on 0.3.0-rc.4). Zero runtime dependencies.
 
 DSH 的**侧栏一级入口 + 独立页面**，把工作区里的产物集中管起来：会话里生成的文件、`artifacts/` 里的共享素材。
 
@@ -18,7 +18,7 @@ DSH 的**侧栏一级入口 + 独立页面**，把工作区里的产物集中管
 - 键盘可用：卡片可 Tab 聚焦，`Enter` 预览、`x` 选中、`Delete` 删除、方向键在卡片间移动
 - 多工作区（最多 8 个根）、可选 COS 云端（手动上传 / 定时只重传改过的文件 / 孤儿记录可清）
 
-**要求**：DSH ≥ 2.0.0（实测 2.0.21-next；用到了 `sidebar.panellist` 与 `main` keyed slot）；Node ≥ 20；零运行时依赖。
+**要求**：DSH `>=0.2.1-rc.4 <0.3.0-0 || >=0.3.0-rc.4 <0.4.0-0`（实测 0.3.0-rc.4；用到了 `sidebar.panellist` 与 `main` keyed slot）；Node ≥ 20；零运行时依赖。
 
 ![浅色 · 网格](https://raw.githubusercontent.com/zmengle/dsh-plugin-artifacts/main/docs/grid-light.png)
 

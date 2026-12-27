@@ -2,6 +2,10 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 2.1.3 — 2026-12-27
+
+- **兼容**：`engines.dsh` 增加 DSH `0.4.0-rc.1` 版本线（`>=0.4.0-rc.1 <0.5.0-0`），修复 0.4 下被 `incompatible-version` 拒绝、不加载的问题；原有 0.2.x / 0.3 线保留。
+
 ## 2.1.2 — 2026-12-23
 
 兼容性更新（patch）：

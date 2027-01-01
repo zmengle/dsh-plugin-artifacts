@@ -25,6 +25,7 @@ import { ROLE_LIST, roleOf } from './lib/roles.js'
 import { createRolesStore } from './lib/roles-file.js'
 import { createSettingsStore } from './lib/settings.js'
 import { createTrash } from './lib/trash.js'
+import { workspaceCandidatesFromRaw } from './lib/workspace-store.js'
 import {
   createSensitiveMatcher, dirnameRel, extOf, isInsideAnyRoot, isSafeFileName,
   kindOf, normalizeRel, resolveInside, titleOf,
@@ -131,22 +132,14 @@ function resolveHostHome() {
 }
 
 /**
- * 从桌面端的工作区登记表里读路径。
- * 结构：`{ global: { workspaceIds: [...] }, tables: { workspaces: { [id]: { path, title } } } }`
- * 多个工作区时优先选真的有 `sessions/` 的那个（就是当前在用的工作区）。
+ * 从桌面端的工作区登记表里读路径（v2 的 workspaces[id].path 与 v3 的默认环境主目录）。
+ * 多个工作区时优先选真的有 `sessions/` 或 `artifacts/` 的那个（就是当前在用的工作区）。
  */
 function workspaceFromStore() {
   const file = join(resolveHostHome(), 'storages', 'workspace.json')
   try {
     const raw = JSON.parse(readFileSync(file, 'utf8'))
-    const table = raw?.tables?.workspaces ?? {}
-    const order = Array.isArray(raw?.global?.workspaceIds) && raw.global.workspaceIds.length > 0
-      ? raw.global.workspaceIds
-      : Object.keys(table)
-    const candidates = order
-      .map((id) => table[id])
-      .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.path === 'string' && entry.path.trim() !== '')
-      .map((entry) => entry.path.trim())
+    const candidates = workspaceCandidatesFromRaw(raw)
     if (candidates.length === 0) return ''
     const withSessions = candidates.find((dir) => existsSync(join(dir, 'sessions')) || existsSync(join(dir, 'artifacts')))
     return withSessions ?? candidates[0]
@@ -1170,4 +1163,3 @@ export function apply(ctx, passedConfig) {
 
 /** 给本地回归用的内部函数（不影响插件行为）。 */
 export const __internals = { resolveWorkspaceRoot, workspaceFromStore, looksLikeHostHome }
-

@@ -2,6 +2,11 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## 2.1.4 — 2027-01-01
+
+- **兼容 DSH 0.4.0-rc.2**：工作区登记表新增 v3 读取——按 `workspaces[id].defaultEnvironmentId` 找到 `environments` 中的默认环境，取第一个 `dir` 资源作为主目录；旧 v2 的 `path` 仍兼容。
+- **回归**：smoke 新增 v3 / v2 / 缺失环境用例。
+
 ## 2.1.3 — 2026-12-27
 
 - **兼容**：`engines.dsh` 增加 DSH `0.4.0-rc.1` 版本线（`>=0.4.0-rc.1 <0.5.0-0`），修复 0.4 下被 `incompatible-version` 拒绝、不加载的问题；原有 0.2.x / 0.3 线保留。

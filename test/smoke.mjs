@@ -14,6 +14,7 @@ import { ROLE_LIST, roleOf } from '../lib/roles.js'
 import { normalizeSettings, normalizeRoots } from '../lib/settings.js'
 import { createSettingsStore } from '../lib/settings.js'
 import { KIND_EXTENSIONS, kindOf, normalizeRel, resolveInside } from '../lib/util.js'
+import { workspaceCandidatesFromRaw } from '../lib/workspace-store.js'
 import { writeZip } from '../lib/zip.js'
 
 const checks = []
@@ -64,6 +65,42 @@ check('normalizeRoots：去重 / 去嵌套 / 单一 primary / 上限', () => {
   assert.equal(roots.length, 2, '去重 + 去掉被包含的 + 丢弃相对路径')
   assert.equal(roots.filter((root) => root.primary).length, 1)
   assert.equal(new Set(roots.map((root) => root.label)).size, roots.length, 'label 必须唯一')
+})
+
+check('workspace.json：v3 从默认环境取主目录，v2 仍兼容', () => {
+  const raw = {
+    unit: { name: 'workspace', version: 3 },
+    global: { workspaceIds: ['w1', 'missing', 'w2'] },
+    tables: {
+      workspaces: {
+        w1: { title: '新', defaultEnvironmentId: 'e1' },
+        w2: { title: '旧', path: 'D:\\legacy', defaultEnvironmentId: 'e2' },
+      },
+      environments: {
+        e1: { resources: [
+          { kind: 'url', path: 'https://example.invalid' },
+          { kind: 'dir', path: 'D:\\one' },
+          { kind: 'dir', path: 'D:\\two' },
+        ] },
+        e2: { resources: [{ kind: 'dir', path: 'D:\\newer' }] },
+      },
+    },
+  }
+  assert.deepEqual(workspaceCandidatesFromRaw(raw), ['D:\\one', 'D:\\legacy'])
+})
+
+check('workspace.json：v3 缺少默认环境不误选 env', () => {
+  const raw = {
+    global: { workspaceIds: ['bad', 'good'] },
+    tables: {
+      workspaces: {
+        bad: { title: '坏', defaultEnvironmentId: 'missing' },
+        good: { title: '好', defaultEnvironmentId: 'e' },
+      },
+      environments: { other: { resources: [{ kind: 'dir', path: 'D:\\wrong' }] }, e: { resources: [{ kind: 'dir', path: 'D:\\right' }] } },
+    },
+  }
+  assert.deepEqual(workspaceCandidatesFromRaw(raw), ['D:\\right'])
 })
 
 check('normalizeSettings：v1 → v2 默认值', () => {
